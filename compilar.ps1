@@ -4,9 +4,8 @@ $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 function Revisar($que) { if ($LASTEXITCODE -ne 0) { Write-Host "ERROR: $que" -ForegroundColor Red; exit 1 } }
 $version = (Select-String -Path "version.py" -Pattern '^VERSION = "(\d+\.\d+\.\d+)"').Matches[0].Groups[1].Value
-New-Item -ItemType Directory -Force bin, dist | Out-Null
-$fuentes = (Get-ChildItem nec2c\*.c).FullName
-python -m ziglang cc -target x86_64-windows-gnu -O2 -w -s -Inec2c/win '-DPACKAGE_STRING=\"nec2c 1.3.1\"' '-DVERSION=\"1.3.1\"' -o bin/nec2c.exe $fuentes -lm
+New-Item -ItemType Directory -Force dist | Out-Null
+python compilar_motor_win.py
 Revisar "no compilo el motor NEC2"
 python -m unittest -q; Revisar "fallaron las pruebas"
 $trabajo = Join-Path $env:TEMP "build_antenero"
