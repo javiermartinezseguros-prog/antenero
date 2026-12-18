@@ -90,6 +90,7 @@ class Cache(unittest.TestCase):
             m = terreno.Mapas(d, tope=5000, bajar=lambda url: pedidos.append(url) or b"x" * 1000)
             for i in range(20):
                 m.pieza("calles", 10, i, 1)
+                os.utime(os.path.join(d, "calles", f"10-{i}-1"), (i, i))  # horas distintas: en una PC rápida quedan todas iguales
             m.podar()
             total = sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(d) for f in fs)
             self.assertLessEqual(total, 5000)
