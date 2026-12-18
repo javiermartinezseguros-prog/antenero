@@ -1,0 +1,9 @@
+Antenero usa estos componentes de terceros:
+
+- nec2c 1.3.1, de Neoklis Kyriazis: dominio público (ver LICENCIA.txt).
+- Python 3.12 y su biblioteca estándar: PSF License, https://docs.python.org/3/license.html
+- PyInstaller (arranque del programa): GPL con excepción que permite distribuir los programas armados.
+- Mapas (se bajan al usar «En mi ubicación»): Sentinel-2 cloudless 2020 de EOX (contiene datos Copernicus Sentinel modificados), CC BY-NC-SA 4.0, uso no comercial;
+  © colaboradores de OpenStreetMap (ODbL); alturas de Terrain Tiles (Mapzen, datos abiertos).
+
+Las medidas de las antenas son de sus autores, citados en cada antena dentro de la app.

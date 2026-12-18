@@ -1,0 +1,4 @@
+nec2c 1.3.1, de Neoklis Kyriazis (http://www.qsl.net/5b4az/).
+Cambios de Antenero (no tocan el cálculo): bloque _WIN32 en main.c y win/sys/times.h.
+Fuente: http://deb.debian.org/debian/pool/main/n/nec2c/nec2c_1.3.1.orig.tar.bz2
+Licencia según su README: "nec2c is Public Domain, same as the original FORTRAN source."
