@@ -201,7 +201,7 @@ const ayuda = () => dialogo(`<h2>Cómo se usa</h2><ol>
   <li>Si dice que el motor no pudo calcular, revisá que no haya elementos encimados o volvé al original.</li></ol>
   <p class="aviso">La simulación es una guía: no incluye el mástil ni el coaxial. Medí con ROE o NanoVNA.</p><div class="acc">${cerrar}</div>`);
 const acerca = () => dialogo(`<div style="display:flex;gap:20px;align-items:center"><img src="/icono.svg" width="96" height="96" alt=""><div><h2>Antenero</h2>Versión ${meta("version")}<br><span class="sub">Simulador y calculadora de antenas para radioaficionados</span></div></div>
-  <p style="margin-top:16px">Desarrolla: <b>Pablo Martínez</b></p><p>Esta app fue creada con la ayuda de Claude (Anthropic)</p><p class="sub" style="margin-top:10px">Cada antena nombra a su autor. Motor: nec2c, de Neoklis Kyriazis (dominio público).<br>Mapas: Sentinel-2 cloudless 2020 por EOX (s2maps.eu), datos Copernicus Sentinel modificados, CC BY-NC-SA 4.0 · © colaboradores de OpenStreetMap · Alturas: Terrain Tiles (Mapzen, SRTM y otras).</p><div class="acc">${cerrar}</div>`);
+  <p style="margin-top:16px">Desarrolla: <b>Pablo Martínez · LU2EPF</b></p><p>Esta app fue creada con la ayuda de Claude (Anthropic)</p><p class="sub" style="margin-top:10px">Cada antena nombra a su autor. Motor: nec2c, de Neoklis Kyriazis (dominio público).<br>Mapas: Sentinel-2 cloudless 2020 por EOX (s2maps.eu), datos Copernicus Sentinel modificados, CC BY-NC-SA 4.0 · © colaboradores de OpenStreetMap · Alturas: Terrain Tiles (Mapzen, SRTM y otras).</p><div class="acc">${cerrar}</div>`);
 
 function aplicarAjustes() {
   const a = E.ajustes, oscuro = a.tema === "oscuro" || (a.tema === "sistema" && matchMedia("(prefers-color-scheme: dark)").matches);

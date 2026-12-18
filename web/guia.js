@@ -183,7 +183,7 @@ function hojaSimulacion(nombre, m, res, valores) {
     <section><h2>Medidas</h2>${tabla(["Medida", "Valor"], [...m.params.map((p) => [`${esc(p.fila)}${p.columna === "Medida" ? "" : " · " + p.columna.toLowerCase()}`, `${miles(valores[p.id])} ${p.unidad}`]), ["Diámetro del conductor", `${miles(valores.diametro ?? m.diametro)} mm`]])}${res.mia.altura ? `<p>Calculado a ${miles(res.mia.altura)} m de altura.</p>` : "<p>Calculado en espacio libre.</p>"}</section>`;
 }
 const encabezado = (nombre, m) => `<h1>${esc(nombre)}</h1><p>Antenero ${meta("version")} · ${new Date().toLocaleDateString("es-AR")} · diseño: ${esc(m.autor)}</p>${m.nota ? `<p>${esc(m.nota)}</p>` : ""}`;
-const pie = `<p style="margin-top:6mm">Valores calculados con NEC2: comprobalos midiendo. Desarrolla: Pablo Martínez. Creado con la ayuda de Claude (Anthropic).</p>`;
+const pie = `<p style="margin-top:6mm">Valores calculados con NEC2: comprobalos midiendo. Desarrolla: Pablo Martínez · LU2EPF. Creado con la ayuda de Claude (Anthropic).</p>`;
 
 async function imprimir() {
   let html;

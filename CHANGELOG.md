@@ -1,5 +1,8 @@
 # Cambios
 
+## 0.1.1 (17/12/2026)
+- Señal distintiva LU2EPF junto al nombre en «Acerca de» y en las hojas impresas.
+
 ## 0.1.0 (17/12/2026)
 - Catálogo de 31 antenas con filtros y buscador.
 - Simular y modificar con NEC2 las 31 antenas del catálogo (70 variantes entre bandas y cantidad de elementos). Cada una dice si sus medidas son del autor o calculadas, y no muestra ROE donde el modelo no la puede calcular.

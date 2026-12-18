@@ -1,7 +1,7 @@
 # Antenero
 
 Simulador y calculadora de antenas para radioaficionados. Windows y Linux. Gratis.
-Desarrolla: Pablo Martínez. Creado con la ayuda de Claude (Anthropic).
+Desarrolla: Pablo Martínez (LU2EPF). Creado con la ayuda de Claude (Anthropic).
 
 ## Usar desde el código
     ./compilar_motor.sh      # compila el motor NEC2 (una vez)
