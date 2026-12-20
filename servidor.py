@@ -14,7 +14,7 @@ from version import VERSION
 
 MAX_CUERPO = 4 * 1024 * 1024  # entran una medición .s1p o un cuaderno ADIF
 PARTE = 16 * 1024
-ESTATICOS = {"/app.css": "text/css; charset=utf-8", "/app.js": "text/javascript; charset=utf-8", "/tresd.js": "text/javascript; charset=utf-8", "/ubicacion.js": "text/javascript; charset=utf-8", "/calc.js": "text/javascript; charset=utf-8", "/guia.js": "text/javascript; charset=utf-8", "/dibujo.js": "text/javascript; charset=utf-8", "/motor_banco.js": "text/javascript; charset=utf-8", "/banco.js": "text/javascript; charset=utf-8", "/medidor.js": "text/javascript; charset=utf-8", "/caja.js": "text/javascript; charset=utf-8", "/lab.js": "text/javascript; charset=utf-8", "/placa.js": "text/javascript; charset=utf-8", "/taller.js": "text/javascript; charset=utf-8", "/cuaderno.js": "text/javascript; charset=utf-8",
+ESTATICOS = {"/app.css": "text/css; charset=utf-8", "/app.js": "text/javascript; charset=utf-8", "/tresd.js": "text/javascript; charset=utf-8", "/ubicacion.js": "text/javascript; charset=utf-8", "/calc.js": "text/javascript; charset=utf-8", "/guia.js": "text/javascript; charset=utf-8", "/dibujo.js": "text/javascript; charset=utf-8", "/lab.js": "text/javascript; charset=utf-8", "/placa.js": "text/javascript; charset=utf-8", "/taller.js": "text/javascript; charset=utf-8", "/cuaderno.js": "text/javascript; charset=utf-8",
              "/icono.svg": "image/svg+xml"}
 CSP = "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
 

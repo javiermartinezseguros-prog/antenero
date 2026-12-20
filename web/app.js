@@ -158,7 +158,6 @@ function redibujar() {
 // ---------- marco ----------
 const SOLAPAS = [["antenas", "Antenas", "lista"], ["simular", "Simular", "cubo"], ["ubicacion", "En mi ubicación", "centrar"], ["calc", "Calculadora", "calc"], ["dibujo", "Dibujo libre", "dibujo"], ["armar", "Armar", "armar"], ["mias", "Mis antenas", "guardar"], ["cuaderno", "Cuaderno", "cuaderno"], ["lab", "Laboratorio", "lab"]];
 function pintar() {
-  if (E.solapa !== "lab") $("#medidor")?.remove();
   $("#solapas").innerHTML = SOLAPAS.map(([k, t, i]) => `<button role="tab" data-solapa="${k}" aria-selected="${E.solapa === k}">${ic(i)}${t}</button>`).join("");
   $("#botones").innerHTML = E.solapa === "simular" ? `<button class="b pri" data-acc="guardar">${ic("guardar")}Guardar como mi antena</button><button class="b editar" data-acc="original">${ic("volver")}Volver al original</button><button class="b ok" data-acc="armar-esta">${ic("armar")}Armar esta antena</button><button class="b" data-acc="imprimir">${ic("imprimir")}Imprimir</button>` : "";
   if (E.solapa === "antenas" && !E.ficha) $("#botones").innerHTML = bt("f-abrir", "info", "Fichas de antenas", "ver");
@@ -201,8 +200,6 @@ const ayuda = () => dialogo(`<h2>Cómo se usa</h2><ol>
   <li><b>Calculadora</b>: elegí el tipo de antena, escribí desde y hasta qué frecuencia (MHz; si es una sola, la misma dos veces) y el diámetro del conductor, y apretá <b>Calcular medidas</b>. <b>Ver en 3D y modificar</b> la lleva a simular.</li>
   <li><b>Dibujo libre</b>: arrastrá para dibujar un alambre; arrastrá un punto para moverlo; clic para elegirlo. Girá con el botón central o Mayús+arrastrar. Clic derecho: alimentación, bobina, dividir, duplicar, quitar. <b>F</b> alimenta, <b>D</b> divide, <b>Supr</b> quita, <b>Ctrl+Z</b> deshace. <b>Editar → Pasar esta antena al dibujo</b> copia la del catálogo para experimentar.</li>
   <li><b>Laboratorio</b>: a la izquierda elegís el tema. En <b>Mi circuito</b> arrastrás componentes del cajón, unís dos puntos azules con dos clics, <b>R</b> gira, <b>Supr</b> quita, <b>Ctrl+Z</b> deshace. En <b>Ver en 3D</b> arrastrás cada pieza de la bandeja a su lugar. La prueba usa componentes ideales: transistores e integrados no se simulan.</li>
-  <li><b>Ensamblar en la caja</b> (Mi equipo): agregá placas, mandos, conectores y batería, arrastralos, unilos con cables y seguí <b>Perforar paso a paso</b>. <b>Imprimir 1:1</b> saca las plantillas de cada cara.</li>
-  <li><b>Banco de pruebas 3D</b>: elegí <b>Oscilador 7 MHz</b> (o armá el tuyo) y apretá <b>Banco de pruebas</b>. Tocá un punto de la placa para medir ahí, cambiá un valor y mirá qué pasa.</li>
   <li><b>Cuaderno</b>: tus contactos, con ADIF para llevarlos a otros programas.</li>
   <li><b>Fichas</b> (en Antenas) y <b>Medir y ajustar</b> (en Armar, con el archivo .s1p del NanoVNA).</li>
   <li><b>Armar esta antena</b> (en Simular) la deja en <b>Armar</b> con su paso a paso dibujado con tus medidas. Marcá cada paso al terminarlo y anotá lo que quieras.</li>
@@ -348,9 +345,6 @@ function eventos() {
   eventosPlaca();
   eventosTaller();
   eventosCuaderno();
-  eventosBanco();
-  eventosMedidor();
-  eventosCaja();
   addEventListener("resize", () => { redibujar(); pintarUbicacion(); });
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { aplicarAjustes(); redibujar(); });
 }

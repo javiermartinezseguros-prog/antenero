@@ -46,8 +46,6 @@ function pieza(p) {
     for (let i = 0; i < 12; i++) { const a = i / 12 * 2 * Math.PI, c = Math.cos(a), q = Math.sin(a); linea([[c * (r - 1.6), q * (r - 1.6), 1.5], [c * r, q * r, 3.2], [c * (r + 1.6), q * (r + 1.6), 1.5]], "#c8702a", 0.55); }
     patas.forEach(([x, y]) => linea([[x, y, 0], [x * 0.7, y * 0.7, 1.5]], "#c8702a"));
   } else if (t === "led") { const luz = p.encendido; bajadas(3); disco(0, 0, 3, 2.5, 3.6, luz ? "#ff5a4a" : "#a8392f"); disco(0, 0, 6.6, 1.7, 1, luz ? "#ff8a7a" : "#b5483d"); if (luz) s.push({ k: "luz", x: 0, y: 0, z: 6 }); texto(-3.8, 0, 3, "−"); }
-  else if (t === "mosfet") { bajadas(3); caja(-3, -1.5, 3, 6, 3, 5, "#222"); texto(0, 0, 9.5, p.valor); }
-  else if (t === "zener") { const z = acostado(4, 1.1, "#c0504a"); linea([[1.2, -1.2, z], [1.2, 0, z + 1.2], [1.2, 1.2, z]], "#222", 0.8); }
   else if (t === "tran") { bajadas(3); s.push({ k: "prisma", col: "#222", z: 3, h: 4.5, base: [[-2.6, -1], [2.6, -1], ...Array.from({ length: 9 }, (_, i) => [2.6 * Math.cos(i * Math.PI / 8), 2.2 * Math.sin(i * Math.PI / 8) - 0.2])] }); texto(0, 0, 8.5, p.valor); }
   else if (t === "ci8" || t === "ci14") { const n = patas.length, w = 2.54 * n / 2 + 0.6; patas.forEach(([x, y]) => linea([[x, y, 0], [x, y, 2.2], [x, y * 0.75, 2.2]], "#b9bec6")); caja(-w / 2, -3, 1.2, w, 6, 2.8, "#222"); disco(-w / 2 + 1.3, 1.6, 4, 0.5, 0.1, "#ddd", 8); texto(0, 0, 5.2, p.valor); }
   else if (t === "cristal") { bajadas(1); caja(-5.5, -2, 1, 11, 4, 4.5, "#cfd3da"); texto(0, 0, 7, p.valor); }
@@ -115,12 +113,7 @@ function escena(t, c, { alto = 430, puestos = null, encendidos = new Set(), giro
   }
   s += todo.sort((a, b) => a[0] - b[0]).map((x) => x[1]).join("");
   if (hueco && t.pos[hueco]) { const [x, y] = t.pos[hueco], q = P(centro([x, y, 0])); s += `<ellipse cx="${q[0] * k}" cy="${q[1] * k}" rx="${6 * k}" ry="${6 * k * Math.sin(elev * Math.PI / 180)}" fill="#fff4" stroke="#fff" stroke-width="3" stroke-dasharray="7 5"/>`; }
-  for (const p of c.partes) { // para poder tocar el componente y medirlo
-    if (!t.pos[p.id] || (puestos && !puestos.has(p.id))) continue;
-    const q = P(centro([t.pos[p.id][0], t.pos[p.id][1], 3]));
-    s += `<circle cx="${(q[0] * k).toFixed(1)}" cy="${(q[1] * k).toFixed(1)}" r="${(3.4 * k).toFixed(1)}" fill="transparent" data-comp="${p.id}" style="cursor:pointer"><title>${p.id}</title></circle>`;
-  }
-  s += etiquetas.map(([n, q]) => `<g pointer-events="none" transform="translate(${(q[0] * k).toFixed(1)} ${(q[1] * k + 10).toFixed(1)})"><rect x="-17" y="-11" width="34" height="21" rx="5" fill="var(--p)" stroke="var(--a)" stroke-width="1.5"/><text text-anchor="middle" y="5" style="font-size:13px;fill:var(--t)">${n}</text></g>`).join("");
+  s += etiquetas.map(([n, q]) => `<g transform="translate(${(q[0] * k).toFixed(1)} ${(q[1] * k + 10).toFixed(1)})"><rect x="-17" y="-11" width="34" height="21" rx="5" fill="var(--p)" stroke="var(--a)" stroke-width="1.5"/><text text-anchor="middle" y="5" style="font-size:13px;fill:var(--t)">${n}</text></g>`).join("");
   return `<svg class="esc3d" ${id ? `id="${id}"` : ""} data-k="${k}" viewBox="${-ancho / 2} ${-alto / 2 - 8} ${ancho} ${alto}" style="width:100%;height:auto;max-height:${alto}px" role="img" aria-label="${rotulo || "La placa en 3D"}">${s}</svg>`;
 }
 const miniatura = (p) => {
@@ -282,8 +275,8 @@ function pasosArmado(t, c) {
   pasos.push({ titulo: "Perforá", textos: ["Mecha de 0,8 mm para resistencias, capacitores y diodos; 1 mm para el resto; 1,3 mm para conectores.", `Son ${t.pads.length} agujeros.`], dibujo: () => plano2d(t, c) });
   if (de("bob").length) pasos.push({ titulo: `Bobiná ${de("bob").map((p) => p.id).join(" y ")}`, textos: [...de("bob").map((p) => `${p.id}: ${valorVisible(p)}. Calculalo en Bobinas y toroides → Bobina al aire.`), "Enrollá sobre el vástago liso de una mecha y raspá el esmalte de las puntas."], dibujo: () => `<div class="piezas">${de("bob").map((p) => `<figure>${miniatura(p)}<figcaption>${p.id} ${valorVisible(p)}</figcaption></figure>`).join("")}</div>` });
   if (t.puentes.length) pasos.push({ titulo: "Soldá los puentes", textos: [`Soldá ${t.puentes.length} puentes de alambre donde el dibujo muestra la línea de rayas.`], dibujo: () => plano2d(t, c) });
-  for (const [titulo, tipos] of [["Soldá las resistencias y diodos", ["res", "diodo", "zener"]], ["Soldá los capacitores", ["cap", "elec", "var"]], ["Soldá transistores, integrados y cristales", ["tran", "mosfet", "ci8", "ci14", "cristal"]],
-    ["Soldá las bobinas y transformadores", ["bob", "tor", "trafo"]], ["Soldá el resto y los conectores", Object.keys(LB.datos.tipos).filter((k) => !["res", "diodo", "zener", "mosfet", "cap", "elec", "var", "tran", "ci8", "ci14", "cristal", "bob", "tor", "trafo"].includes(k))]]) {
+  for (const [titulo, tipos] of [["Soldá las resistencias y diodos", ["res", "diodo"]], ["Soldá los capacitores", ["cap", "elec", "var"]], ["Soldá transistores, integrados y cristales", ["tran", "ci8", "ci14", "cristal"]],
+    ["Soldá las bobinas y transformadores", ["bob", "tor", "trafo"]], ["Soldá el resto y los conectores", Object.keys(LB.datos.tipos).filter((k) => !["res", "diodo", "cap", "elec", "var", "tran", "ci8", "ci14", "cristal", "bob", "tor", "trafo"].includes(k))]]) {
     const ps = de(...tipos);
     if (!ps.length) continue;
     ps.forEach((p) => puestosYa.add(p.id));

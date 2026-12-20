@@ -16,16 +16,6 @@ def _tipos(propios):
     return circuitos.TIPOS | {p["clave"]: p for p in propios}
 
 
-def _patillas(p, tipos):
-    """Agujeros del componente. En los transistores, el orden real de las patas depende del modelo."""
-    huecos = tipos[p["tipo"]]["patillas"]
-    modelo = circuitos.MODELOS.get(p["tipo"], {}).get(str(p.get("valor", "")).upper())
-    if not modelo:
-        return huecos
-    letras = "BCE" if p["tipo"] == "tran" else "GDS"
-    return [huecos[modelo["patas"].index(c)] for c in letras]
-
-
 def _girar(x, y, giro):
     a = math.radians(giro)
     return (x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a))
@@ -44,8 +34,8 @@ def acomodar(circ, propios=()):
         ancho, alto = tipos[p["tipo"]]["cuerpo"]
         if p["tipo"] in ("entrada", "salida"):
             giro, ancho, alto = 0, 6, 8
-        xs = [abs(_girar(x, y, giro)[0]) for x, y in _patillas(p, tipos)]
-        ys = [abs(_girar(x, y, giro)[1]) for x, y in _patillas(p, tipos)]
+        xs = [abs(_girar(x, y, giro)[0]) for x, y in tipos[p["tipo"]]["patillas"]]
+        ys = [abs(_girar(x, y, giro)[1]) for x, y in tipos[p["tipo"]]["patillas"]]
         if giro in (90, 270):
             ancho, alto = alto, ancho
         hx, hy = max(ancho / 2, max(xs) + 1.3), max(alto / 2, max(ys) + 1.3)
@@ -111,7 +101,7 @@ def trazar(circ, propios=()):
         if p["id"] not in pos:
             continue
         x, y, g = pos[p["id"]]
-        for k, (dx, dy) in enumerate(_patillas(p, tipos)):
+        for k, (dx, dy) in enumerate(tipos[p["tipo"]]["patillas"]):
             rx, ry = _girar(dx, dy, g)
             pads.append({"id": p["id"], "pata": k, "x": round(x + rx, 3), "y": round(y + ry, 3), "nodo": nodo[p["id"], k]})
     redes = {}

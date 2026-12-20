@@ -3,7 +3,6 @@ import base64
 from collections import Counter
 
 import circuitos
-import equipo
 import placa
 import radio
 
@@ -31,9 +30,6 @@ class Lab:
 
     def lab_simular(self, d):
         return circuitos.simular(self._circuito(d), self._propios(), 201)
-
-    def lab_netlist(self, d):
-        return circuitos.netlist(self._circuito(d), self._propios())
 
     def lab_placa(self, d):
         c = self._circuito(d)
@@ -66,13 +62,6 @@ class Lab:
         lista = [p for p in self.leer("proyectos.json", []) if p.get("nombre") != d.get("nombre")]
         self.guardar("proyectos.json", lista)
         return {"proyectos": lista}
-
-    def lab_equipo(self, d):
-        return {"equipo": self.leer("equipo.json", {}) or None}
-
-    def lab_equipo_guardar(self, d):
-        self.guardar("equipo.json", equipo.limpiar(d.get("equipo")))
-        return {}
 
     def lab_componente(self, d):
         """Crea un componente propio (se dibuja y se monta, no se simula)."""

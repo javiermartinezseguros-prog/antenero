@@ -6,7 +6,7 @@ const CIR = () => LB.circ[LB.actual] ??= LB.actual === "mio" ? VACIO() : copia(L
 const tipo = (p) => LB.datos.tipos[p.tipo ?? p];
 const MENU_LAB = [["Circuitos", []], ["Placas", [["placa", "Diseñar la placa"], ["3d", "Ver en 3D"], ["armado", "Armado paso a paso"], ["fabricar", "Archivos para fabricar"]]],
   ["Bobinas y toroides", [["bobina", "Bobina al aire"], ["toroide", "Toroide"]]], ["Instrumentos", [["osc", "Osciloscopio"], ["analizador", "Analizador de filtros"], ["potencia", "Medidor de potencia"]]],
-  ["Mi equipo", [["caja", "Ensamblar en la caja"], ["banco", "Banco de pruebas 3D"], ["tx", "Transmitir"], ["rx", "Recibir"]]], ["Mis componentes", [["inventario", "Lo que tengo"], ["puedo", "Qué puedo armar"]]]];
+  ["Mi equipo", [["tx", "Transmitir"], ["rx", "Recibir"]]], ["Mis componentes", [["inventario", "Lo que tengo"], ["puedo", "Qué puedo armar"]]]];
 const grupoDe = (v) => v === "circuito" ? 0 : MENU_LAB.findIndex((g) => g[1].some((x) => x[0] === v));
 const bt = (acc, icono, texto, clase = "", extra = "") => `<button class="b ${clase}" data-acc="${acc}" ${extra}>${ic(icono)}${texto}</button>`;
 const tarjeta = (html, estilo = "flex:1", id = "") => `<div class="card" style="${estilo}" ${id ? `id="${id}"` : ""}>${html}</div>`;
@@ -31,9 +31,7 @@ function botonesLab() {
   if (!LB.datos) return "";
   const guardar = bt("l-guardar", "guardar", "Guardar proyecto"), imprimirB = bt("imprimir", "imprimir", "Imprimir");
   return {
-    caja: botonesCaja(),
-    circuito: bt("l-probar", "simular", "Probar", "pri") + bt("l-a-placa", "cubo", "Pasar a placa", "ok") + bt("l-banco", "curva", "Banco de pruebas", "editar") + guardar,
-    banco: bt("m-abrir", "curva", "Instrumentos", "pri") + bt("b-armar", BA.modo === "armar" ? "cubo" : "editar", BA.modo === "armar" ? "Ver y medir en 3D" : "Armar mi equipo", "ok") + bt("b-nuevo", "mas", "Equipo nuevo", "editar") + guardar,
+    circuito: bt("l-probar", "simular", "Probar", "pri") + bt("l-a-placa", "cubo", "Pasar a placa", "ok") + guardar + imprimirB,
     placa: bt("l-acomodar", "centrar", "Acomodar solo", "ok") + bt("l-girar", "volver", "Girar (R)", "editar") + guardar + bt("imprimir", "imprimir", "Imprimir 1:1"),
     "3d": bt("l-poner", "mas", "Poner todos", "pri") + bt("l-sacar", "quitar", "Sacar todos", "ok") + bt("l-foto", "guardar", "Guardar imagen") + imprimirB,
     armado: bt("l-hecho", "todo", "Paso hecho", "pri") + bt("l-ant", "volver", "Anterior", "ver", LB.paso > 0 ? "" : "disabled") + bt("l-sig", "simular", "Siguiente") + bt("imprimir", "imprimir", "Imprimir guía"),
@@ -47,7 +45,7 @@ function botonesLab() {
     rx: bt("l-cadena", "simular", "Calcular", "pri") + imprimirB,
     inventario: bt("l-inv-nuevo", "mas", "Agregar componente", "pri") + bt("l-inv-usar", "quitar", "Descontar el circuito", "ok") + bt("l-inv-puedo", "lista", "Qué puedo armar") + imprimirB,
     puedo: bt("l-inv-compras", "guardar", "Lista para comprar", "pri") + imprimirB,
-  }[LB.vista] + (["circuito", "placa", "3d"].includes(LB.vista) ? bt("m-abrir", "curva", "Medir", "ver") : "");
+  }[LB.vista];
 }
 
 async function pantallaLab() {
@@ -66,9 +64,7 @@ function pintarLab() {
   const menu = $("#lmenu"), y = menu.scrollTop;
   menu.innerHTML = menuCostado(); menu.scrollTop = y;
   ({ circuito: vistaCircuito, placa: vistaPlaca, "3d": vista3d, armado: vistaArmado, fabricar: vistaFabricar, bobina: vistaBobina, toroide: vistaBobina,
-    osc: vistaOsc, analizador: vistaAnalizador, potencia: vistaPotencia, caja: vistaCaja, banco: vistaBanco, tx: vistaEquipo, rx: vistaEquipo, inventario: vistaInventario, puedo: vistaPuedo })[LB.vista]();
-  if (MD.abierto) { clearTimeout(MD.reloj); MD.reloj = setTimeout(refrescarMedidor, 250); }
-  pintarMedidor();
+    osc: vistaOsc, analizador: vistaAnalizador, potencia: vistaPotencia, tx: vistaEquipo, rx: vistaEquipo, inventario: vistaInventario, puedo: vistaPuedo })[LB.vista]();
 }
 function irLab(vista) { LB.vista = vista; LB.cable = null; LB.error = ""; LB.paso = 0; pintarLab(); }
 function elegirCircuito(k) {
@@ -105,7 +101,6 @@ const accionesC = {
 // ---------- dibujo del esquema ----------
 const rot = (x, y, g) => g === 90 ? [-y, x] : g === 180 ? [-x, -y] : g === 270 ? [y, -x] : [x, y];
 const pinXY = (p, k) => { const [x, y] = rot(...tipo(p).patas[k], p.giro); return [p.x + x, p.y + y]; };
-const MODELOS_Q = { tran: [["2N2222", "E B C"], ["2N3904", "E B C"], ["BC547", "C B E"], ["BD139", "E C B"]], mosfet: [["BS170", "D G S"], ["2N7000", "S G D"], ["IRF510", "G D S"]] };
 const trazo = 'fill="none" stroke="var(--t)" stroke-width="2.5" stroke-linejoin="round"';
 const pt = (d) => `<path d="${d}" ${trazo}/>`;
 function simbolo(p) {
@@ -127,8 +122,6 @@ function simbolo(p) {
     masa: () => pt("M0-20V0M-16 0H16M-10 7H10M-4 14H4"),
     llave: () => pt(p.valor === "abierta" ? "M-40 0H-16M16 0H40M-16 0L12-20" : "M-40 0H-16M16 0H40M-16 0H16") + `<circle cx="-16" r="3.5" fill="var(--t)"/><circle cx="16" r="3.5" fill="var(--t)"/>`,
     rele: () => pt("M-40-20H-20V-10M-20 10V20H-40M40-20H20V-10L12 14M40 20H20V10") + `<rect x="-30" y="-10" width="20" height="20" ${trazo}/>`,
-    mosfet: () => pt("M-40 0H-12M-12-18V18M-4-18V18M-4-12H20V-40M-4 12H20V40M-4 0H20V12M6 0L14-4M6 0L14 4"),
-    zener: () => pt("M-40 0H-10M10 0H40M-10-12V12L10 0ZM16-14L10-12V12L4 14"),
     pila: () => pt("M-40 0H-6M6 0H40M-6-18V18M6-9V9M-22-12H-12M-17-17V-7"),
     parlante: () => pt("M-40 0H-16M16 0H40M-16-9H-4L16-20V20L-4 9H-16Z"),
   }[p.tipo];
@@ -136,7 +129,7 @@ function simbolo(p) {
   const patas = tipo(p).patas, ys = patas.map((q) => q[1]), alto = Math.max(...ys) - Math.min(...ys) + 24;
   return patas.map(([x, y]) => pt(`M${x} ${y}H${x < 0 ? -26 : 26}`)).join("") + `<rect x="-26" y="${Math.min(...ys) - 12}" width="52" height="${alto}" ${trazo}/>` + patas.map(([x, y], k) => `<text x="${x < 0 ? -20 : 20}" y="${y + 4}" text-anchor="middle" class="chico">${k + 1}</text>`).join("");
 }
-const valorVisible = (p) => p.tipo === "zener" ? `${p.valor} V` : p.tipo === "masa" || p.tipo === "diodo" || p.tipo === "led" ? "" : ["res", "pot", "salida", "entrada", "parlante", "rele"].includes(p.tipo) ? `${p.valor} Ω`
+const valorVisible = (p) => p.tipo === "masa" || p.tipo === "diodo" || p.tipo === "led" ? "" : ["res", "pot", "salida", "entrada", "parlante", "rele"].includes(p.tipo) ? `${p.valor} Ω`
   : ["cap", "elec", "var"].includes(p.tipo) ? `${p.valor.replace(/F$/, "")}F` : ["bob", "tor"].includes(p.tipo) ? `${p.valor.replace(/H$/, "")}H` : p.tipo === "pila" ? `${p.valor} V` : p.valor;
 const codoCable = ([ax, ay], [bx, by], haciaX) => haciaX ? `M${ax} ${ay}H${bx}V${by}` : `M${ax} ${ay}V${by}H${bx}`;
 // ¿el cable arranca en horizontal? Así se aleja de la pata en vez de cruzar su propio componente.
@@ -197,7 +190,6 @@ function resultado() {
   if (!CIR().partes.length) return `<p class="sub">Arrastrá componentes desde el cajón, o elegí un circuito listo en el menú.</p>`;
   const r = LB.res;
   if (!r) return `<p class="sub"><span class="rueda"></span>Probando…</p>`;
-  if (r.banco) return r.avisos.map((a) => `<p class="aviso">${esc(a)}</p>`).join("") + `<p>Este circuito lleva transistores o zener: se prueba en el <b>Banco de pruebas</b>.</p>${bt("l-banco", "curva", "Abrir el banco de pruebas", "editar")}`;
   let h = r.avisos.map((a) => `<p class="aviso">${esc(a)}</p>`).join("");
   if (r.continua) h += `<table><thead><tr><th>Componente</th><th class="n">Tensión</th><th class="n">Corriente</th><th></th></tr></thead><tbody>${r.continua.map((m) => `<tr><td>${m.id}</td><td class="n">${dec(Math.abs(m.v))} V</td><td class="n">${dec(Math.abs(m.ma), 1)} mA</td><td>${m.tipo === "led" ? m.ma > 30 ? "⚠ se quema" : m.ma >= 1 ? "💡 prende" : "apagado" : ""}</td></tr>`).join("")}</tbody></table>`;
   if (r.alterna) {
@@ -224,7 +216,6 @@ function propiedades() {
   if (p) {
     h = `<h2>${esc(p.id)} <small>${esc(tipo(p).nombre)}</small></h2>`;
     if (p.tipo === "llave") h += `<div class="fila">Llave ${sg("llave", [["cerrada", "Cerrada"], ["abierta", "Abierta"]], p.valor || "cerrada")}</div>`;
-    else if (MODELOS_Q[p.tipo]) h += `<div class="fila">Modelo<select data-lc="valor" aria-label="Modelo">${MODELOS_Q[p.tipo].map(([m2, orden]) => `<option value="${m2}" ${m2 === p.valor ? "selected" : ""}>${m2} (patas ${orden})</option>`).join("")}</select></div>`;
     else if (!["masa", "diodo", "led"].includes(p.tipo)) h += n("valor", `Valor ${tipo(p).unidad}`, p.valor);
     if (p.tipo === "pot") h += n("pos", "Cursor (%)", p.pos ?? 50);
     h += `<p class="sub">${esc(tipo(p).info)}</p>`;
@@ -305,7 +296,6 @@ function arrastrarNuevo(e, t) { // del cajón al dibujo: un fantasma sigue al pu
 // ---------- menú derecho, teclas, hoja ----------
 function menuLab(e) {
   if (LB.vista === "placa") return menuPlaca(e);
-  if (LB.vista === "caja") return e.target.closest("#cescena") ? menuCaja(e) : null;
   if (LB.vista !== "circuito") return null;
   const parte = e.target.closest("[data-p]"), w = e.target.dataset?.w;
   if (!e.target.closest("#esq")) return null;
@@ -328,7 +318,6 @@ function teclaLab(e) {
 function eventosLab() {
   Object.assign(ACC, {
     "l-probar": () => { LB.res = null; if (LB.vista === "circuito") { pintarLab(); probarC(); } else pintarLab(); },
-    "l-banco": () => CIR().partes.length ? irLab("banco") : avisar("El circuito está vacío."),
     "l-a-placa": () => CIR().partes.length ? irLab("placa") : avisar("El circuito está vacío."),
     "l-limpiar": () => cambiarC((c) => { c.partes = []; c.cables = []; delete c.placa; LB.sel = null; }),
     "l-guardar": () => dialogo(`<h2>Guardar proyecto</h2><div class="fila">Nombre<input id="l-nombre" maxlength="60" style="width:24rem" value="${esc(LB.actual === "mio" ? "Proyecto " + (LB.datos.proyectos.length + 1) : CIR().nombre)}"></div><p id="err" class="error" hidden></p><div class="acc">${cerrar}<button class="b ok" data-acc="l-guardar-si">${ic("guardar")}Guardar</button></div>`),

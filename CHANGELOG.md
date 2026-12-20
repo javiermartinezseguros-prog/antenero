@@ -1,22 +1,5 @@
 # Cambios
 
-Pendiente: en la caja, poder cablear cada componente por separado (hoy se cablea a la placa entera).
-
-## 0.5.0 beta (20/12/2026)
-- Ensamblar en la caja: placas propias, palanca, pulsador, perilla, conectores, parlante, pantalla, medidor y batería en una caja 3D, con cables.
-- Perforaciones (incluidas las de los tornillos) simuladas paso a paso, plantillas 1:1 por cara y revisión de choques y bordes.
-
-## 0.4.0 (20/12/2026)
-- Instrumentos en una ventana que se mueve a donde se quiera y se abre en Mi circuito, la placa, el 3D y el banco: multímetro, osciloscopio, frecuencia, ficha del componente y ROE. Miden el componente que se toque o entre dos puntos.
-- Se puede cambiar la frecuencia del equipo (en un oscilador se corrige la bobina sola).
-- Armar el equipo sin salir del banco, y empezar uno nuevo desde cero.
-
-## 0.3.0 (20/12/2026)
-- Banco de pruebas en 3D (Laboratorio → Mi equipo): la placa con fuente, voltímetro, frecuencímetro, osciloscopio, arranque y medidor de ROE y potencia, con antena a elección.
-- Simulación en el tiempo con transistores NPN, MOSFET, zener y cristal: los osciladores oscilan.
-- Circuito listo «Oscilador 7 MHz».
-- El orden de las patas de cada transistor se respeta en la placa.
-
 ## 0.2.0 (19/12/2026)
 - Laboratorio: circuitos listos y «Mi circuito» (cajón de componentes, crear componentes propios, prueba con curva), placa con diseño automático o a mano, placa en 3D con bandeja para arrastrar cada pieza a su lugar, armado paso a paso y archivos para fabricar (Gerber, perforaciones y KiCad).
 - Laboratorio: bobinas y toroides, osciloscopio, analizador de filtros, medidor de potencia, mi equipo (transmitir y recibir), inventario de componentes y «qué puedo armar».

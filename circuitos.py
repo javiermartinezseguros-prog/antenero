@@ -52,12 +52,10 @@ TIPOS = {
     "pot": _c("Potenciómetro", "P", "Pasivos", [(-40, 0), (40, 0), (0, -40)], [(-5, 0), (5, 0), (0, 0)], "10k", "Ω", (12, 10), info="La pata del medio es el cursor."),
     "diodo": _c("Diodo", "D", "Activos", DOS, [(-5, 0), (5, 0)], "", "", (6, 3), polar=True, info="La franja marca el cátodo."),
     "led": _c("LED", "D", "Activos", DOS, [(-1.27, 0), (1.27, 0)], "", "", (5, 5), polar=True, info="La pata larga es el positivo."),
-    "tran": _c("Transistor", "Q", "Activos", [(-40, 0), (20, -40), (20, 40)], [(-2.54, 0), (0, 0), (2.54, 0)], "2N2222", "", (5, 4), polar=True, info="NPN. Elegí el modelo: el orden de las patas cambia de uno a otro."),
-    "mosfet": _c("Transistor MOSFET", "Q", "Activos", [(-40, 0), (20, -40), (20, 40)], [(-2.54, 0), (0, 0), (2.54, 0)], "BS170", "", (5, 4), polar=True, info="Canal N. Cuidado con la estática al manipularlo."),
-    "zener": _c("Diodo zener", "D", "Activos", DOS, [(-5, 0), (5, 0)], "5,1", "V", (6, 3), polar=True, info="Se conecta al revés: fija la tensión."),
+    "tran": _c("Transistor", "Q", "Activos", [(-40, 0), (20, -40), (20, 40)], [(-2.54, 0), (0, 0), (2.54, 0)], "2N2222", "", (5, 4), simula=False, polar=True, info="Mirá el orden de las patas en la hoja de datos."),
     "ci8": _c("Integrado de 8 patas", "U", "Activos", *_dip(8), "NE602", "", (10, 6), simula=False, polar=True, info="El punto o la muesca marca la pata 1."),
     "ci14": _c("Integrado de 14 patas", "U", "Activos", *_dip(14), "74HC00", "", (18, 6), simula=False, polar=True, info="El punto o la muesca marca la pata 1."),
-    "cristal": _c("Cristal", "Y", "Activos", DOS, [(-2.5, 0), (2.5, 0)], "7030 kHz", "", (11, 4), info="No lo sobrecalientes al soldar."),
+    "cristal": _c("Cristal", "Y", "Activos", DOS, [(-2.5, 0), (2.5, 0)], "7030 kHz", "", (11, 4), simula=False, info="No lo sobrecalientes al soldar."),
     "entrada": _c("Entrada (generador 50 Ω)", "J", "Conexión", [(30, 0), (0, 40)], [(0, -2.5), (0, 2.5)], "50", "Ω", (6, 8), info="Conector SMA: el centro es la señal, el cuerpo la masa."),
     "salida": _c("Salida (carga)", "J", "Conexión", [(-30, 0), (0, 40)], [(0, -2.5), (0, 2.5)], "50", "Ω", (6, 8), info="Conector SMA: el centro es la señal, el cuerpo la masa."),
     "masa": _c("Masa (tierra)", "G", "Conexión", [(0, -20)], [], info="Une todo lo que va a masa."),
@@ -91,19 +89,6 @@ def _atenuador(r_paralelo, r_serie):
     return dict(partes=partes, cables=cables, desde=1, hasta=500, marca=145)
 
 
-def _oscilador():
-    """Clapp (un Colpitts con capacitor en serie con la bobina), cerca de 7 MHz."""
-    partes = [_parte("BT1", "pila", 60, 180, "12", 90), _parte("R1", "res", 180, 80, "47k", 90), _parte("R2", "res", 180, 260, "22k", 90),
-              _parte("C3", "cap", 260, 180, "68p"), _parte("L1", "tor", 260, 260, "11u3", 90), _parte("Q1", "tran", 360, 180),
-              _parte("C1", "cap", 440, 180, "220p", 90), _parte("C2", "cap", 440, 280, "220p", 90), _parte("R3", "res", 520, 280, "4k7", 90),
-              _parte("C4", "cap", 580, 220, "47p"), _parte("J2", "salida", 700, 220, "50"), _parte("G1", "masa", 340, 380)]
-    base, emisor, vcc = ["Q1", 0], ["Q1", 2], ["BT1", 0]
-    cables = [[*vcc, "R1", 0], [*vcc, "Q1", 1], ["R1", 1, *base], ["R2", 0, *base], ["C3", 1, *base], ["C3", 0, "L1", 0], ["C1", 0, *base], ["C1", 1, *emisor],
-              ["C2", 0, *emisor], ["R3", 0, *emisor], ["C4", 0, *emisor], ["C4", 1, "J2", 0],
-              ["BT1", 1, "G1", 0], ["R2", 1, "G1", 0], ["L1", 1, "G1", 0], ["C2", 1, "G1", 0], ["R3", 1, "G1", 0]]
-    return dict(partes=partes, cables=cables, desde=1, hasta=30, marca=7)
-
-
 def _listos():
     pasabanda = dict(partes=[_parte("J1", "entrada", 60, 100), _parte("C1", "cap", 160, 100, "5p6"), _parte("L1", "bob", 220, 180, "47n", 90),
                              _parte("C2", "cap", 280, 180, "18p", 90), _parte("C3", "cap", 340, 100, "1p5"), _parte("L2", "bob", 400, 180, "47n", 90),
@@ -123,7 +108,7 @@ def _listos():
                   desde=1, hasta=150, marca=145)
     carga = dict(partes=[_parte("J1", "entrada", 100, 100)] + [_parte(f"R{i}", "res", 160 + 90 * i, 170, "200", 90) for i in range(1, 5)] + [_parte("G1", "masa", 380, 270)],
                  cables=[c for i in range(1, 5) for c in (["J1", 0, f"R{i}", 0], [f"R{i}", 1, "G1", 0])], desde=1, hasta=500, marca=145)
-    return [("oscilador", "Oscilador 7 MHz", _oscilador()), ("filtro2m", "Filtro pasabajos 2 m", _escalera(("22p", "68n", "39p", "68n", "22p"), 20, 500, 145)),
+    return [("filtro2m", "Filtro pasabajos 2 m", _escalera(("22p", "68n", "39p", "68n", "22p"), 20, 500, 145)),
             ("filtrohf", "Filtro pasabajos 40 m", _escalera(("470p", "1u4", "820p", "1u4", "470p"), 1, 30, 7.1)),
             ("pasabanda", "Filtro pasabanda 2 m", pasabanda),
             ("att3", "Atenuador 3 dB", _atenuador("300", "18")), ("att6", "Atenuador 6 dB", _atenuador("150", "39")),
@@ -307,9 +292,6 @@ def _alterna(circ, nn, nodo, f):
             m.g(n(0), n(1), 1 / (1j * w * _positivo(p, "la inductancia")))
         elif t == "parlante":
             m.g(n(0), n(1), 1 / _positivo(p, "la impedancia"))
-        elif t == "cristal":
-            lc, cs, rs, cp = cristal(p["valor"])
-            m.g(n(0), n(1), 1j * w * cp + 1 / (rs + 1j * w * lc + 1 / (1j * w * cs)))
         elif t == "llave" and p["valor"] != "abierta":
             m.g(n(0), n(1), 100)
         elif t == "pot":
@@ -392,95 +374,6 @@ def _db(x):
     return 20 * math.log10(max(x, 1e-6))
 
 
-# Modelos aproximados para el banco de pruebas: corriente de saturación, ganancia, capacidades, disipación máxima y orden de las patas.
-NPN = {"2N2222": dict(i_s=1e-14, bf=200, br=3, cbe=25e-12, cbc=8e-12, pmax=0.5, patas="EBC"),
-       "2N3904": dict(i_s=6.7e-15, bf=150, br=2, cbe=8e-12, cbc=4e-12, pmax=0.35, patas="EBC"),
-       "BC547": dict(i_s=1.8e-14, bf=300, br=4, cbe=11e-12, cbc=4e-12, pmax=0.5, patas="CBE"),
-       "BD139": dict(i_s=2.4e-13, bf=100, br=4, cbe=110e-12, cbc=25e-12, pmax=1.25, patas="ECB")}
-MOSFET = {"BS170": dict(vt=2.0, k=0.08, cgs=24e-12, cgd=7e-12, pmax=0.8, patas="DGS"),
-          "2N7000": dict(vt=2.1, k=0.07, cgs=20e-12, cgd=5e-12, pmax=0.4, patas="SGD"),
-          "IRF510": dict(vt=3.7, k=0.9, cgs=150e-12, cgd=30e-12, pmax=2.0, patas="GDS")}
-MODELOS = {"tran": NPN, "mosfet": MOSFET}
-Q_BOBINA = 120  # calidad de una bobina casera real; con bobinas ideales todo oscila
-
-
-def cristal(texto):
-    """«7030 kHz» → (L, C, R en serie, C en paralelo) del cristal."""
-    t = str(texto).lower().replace(",", ".").replace(" ", "")
-    factor = 1e6 if t.endswith("mhz") else 1e3
-    try:
-        f = float(t.removesuffix("mhz").removesuffix("khz")) * factor
-        if not 30e3 <= f <= 200e6:
-            raise ValueError
-    except ValueError:
-        raise ValueError("El cristal va como «7030 kHz» o «10 MHz».") from None
-    cs = 20e-15
-    return 1 / ((2 * math.pi * f) ** 2 * cs), cs, 20.0, 4e-12
-
-
-def netlist(circ, propios=()):
-    """Lo que necesita el banco de pruebas: elementos con sus nodos y valores ya en unidades base."""
-    tipos = TIPOS | {p["clave"]: p for p in propios}
-    nodo, nn = nodos(circ, propios)
-    elementos, sin_simular = [], []
-    marca = circ["marca"] * 1e6
-    for p in circ["partes"]:
-        t, i = p["tipo"], p["id"]
-        n = [nodo[i, k] for k in range(len(tipos[t]["patas"]))]
-        e = {"id": i, "t": t, "n": n}
-        if t in ("res", "parlante"):
-            e |= {"t": "res", "v": _positivo(p, "la resistencia")}
-        elif t in ("cap", "elec", "var"):
-            e |= {"t": "cap", "v": _positivo(p, "la capacidad")}
-        elif t in ("bob", "tor"):  # con su resistencia, para que no sea perfecta
-            v = _positivo(p, "la inductancia")
-            elementos.append({"id": i + "r", "t": "res", "n": [n[0], nn], "v": max(2 * math.pi * marca * v / Q_BOBINA, 1e-3), "interno": True})
-            e |= {"t": "bob", "v": v, "n": [nn, n[1]]}
-            nn += 1
-        elif t in ("diodo", "led"):
-            corte, emision = DIODOS[t]
-            e |= {"t": "diodo", "is": corte, "vt": 0.02585 * emision}
-        elif t == "zener":
-            e |= {"t": "diodo", "is": 1e-14, "vt": 0.02585, "vz": _positivo(p, "la tensión del zener")}
-        elif t in MODELOS:
-            modelo = MODELOS[t].get(str(p["valor"]).upper())
-            if not modelo:
-                raise ValueError(f"{i}: no conozco el transistor «{p['valor']}». Elegí: {', '.join(MODELOS[t])}.")
-            e |= modelo | {"is": modelo.get("i_s"), "modelo": str(p["valor"]).upper()}
-        elif t == "pot":
-            r, x = _positivo(p, "la resistencia"), p.get("pos", 50) / 100
-            elementos.append({"id": i + "a", "t": "res", "n": [n[0], n[2]], "v": max(r * x, 0.1), "interno": True})
-            e |= {"t": "res", "n": [n[2], n[1]], "v": max(r * (1 - x), 0.1), "interno": True}
-        elif t == "llave":
-            if p["valor"] == "abierta":
-                continue
-            e |= {"t": "res", "v": 0.05, "interno": True}
-        elif t == "pila":
-            e |= {"t": "fuente", "v": numero(p["valor"])}
-        elif t == "entrada":
-            e |= {"t": "generador", "v": _positivo(p, "la impedancia")}
-        elif t == "salida":
-            e |= {"t": "salida", "v": _positivo(p, "la carga")}
-        elif t == "trafo":
-            e |= {"v": _relacion(p["valor"])}
-        elif t == "cristal":
-            lc, cs, rs, cp = cristal(p["valor"])
-            elementos += [{"id": i + "r", "t": "res", "n": [n[0], nn], "v": rs, "interno": True}, {"id": i + "l", "t": "bob", "n": [nn, nn + 1], "v": lc, "interno": True},
-                          {"id": i + "c", "t": "cap", "n": [nn + 1, n[1]], "v": cs, "interno": True}]
-            e |= {"t": "cap", "v": cp, "interno": True}
-            nn += 2
-        elif t == "masa":
-            continue
-        else:
-            sin_simular.append(i)
-            continue
-        elementos.append(e)
-    if not any(e["t"] in ("fuente", "generador") for e in elementos):
-        raise ValueError("Para probarlo hace falta una Pila (o fuente) o una Entrada de señal.")
-    return {"nodos": nn, "elementos": elementos, "marca": marca, "sin_simular": sin_simular,
-            "pads": {f"{i}:{k}": v for (i, k), v in nodo.items()}}
-
-
 def simular(circ, propios=(), puntos=201):
     tipos = TIPOS | {p["clave"]: p for p in propios}
     nodo, nn = nodos(circ, propios)
@@ -496,9 +389,6 @@ def simular(circ, propios=(), puntos=201):
     if len(entradas) > 1 or len(salidas) > 1:
         raise ValueError("Poné una sola Entrada y una sola Salida.")
     res = {"avisos": avisos}
-    if any(p["tipo"] in ("tran", "mosfet", "zener") for p in circ["partes"]):
-        netlist(circ, propios)  # avisa los valores mal cargados
-        return res | {"banco": True}
     if entradas:
         desde, hasta, marca = circ["desde"], circ["hasta"], circ["marca"]
         if hasta <= desde:

@@ -131,7 +131,6 @@ function hojaExtra() {
   if (E.solapa === "cuaderno") return titulo("Cuaderno de estación") + $("#qfilas").closest("table").outerHTML.replace(/ tabindex="0"| class="[^"]*"/g, "");
   if (E.solapa === "antenas" && E.ficha) return titulo("Ficha de antena") + $("#fhoja").innerHTML;
   if (E.solapa !== "lab") return null;
-  if (LB.vista === "caja") return CJ.eq ? hojaCaja() : null;
   const c = CIR(), t = V3.placa;
   const lista = () => tabla(["Id", "Componente", "Valor"], c.partes.filter((p) => tipo(p).patillas.length).map((p) => [p.id, esc(tipo(p).nombre), esc(valorVisible(p))]));
   if (["placa", "3d", "armado", "fabricar"].includes(LB.vista) && t) {

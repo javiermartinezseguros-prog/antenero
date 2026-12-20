@@ -144,16 +144,3 @@ class Servidor(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
-
-class Equipo(unittest.TestCase):
-    def test_se_guarda_lo_bueno_y_se_rechaza_lo_malo(self):
-        import equipo
-        e = {"caja": {"ancho": 160, "fondo": 110, "alto": 55}, "piezas": [{"id": "M1", "tipo": "interruptor", "pared": "frente", "u": 20, "z": 27}],
-             "cables": [{"de": "M1", "a": "noesta", "tipo": "rf"}]}
-        limpio = equipo.limpiar(e)
-        self.assertEqual(len(limpio["piezas"]), 1)
-        self.assertEqual(limpio["cables"], [])
-        for malo in (None, {}, e | {"piezas": [{"id": "M1", "tipo": "cohete"}]}, e | {"piezas": e["piezas"] * 41}):
-            with self.assertRaises(ValueError):
-                equipo.limpiar(malo)

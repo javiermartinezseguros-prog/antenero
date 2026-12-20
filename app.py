@@ -19,7 +19,7 @@ def autoprueba():
     """Comprueba que el programa armado tiene la pantalla y el motor, y que calcula."""
     try:
         g = motor.simular(antenas.MODELOS["yagi23"], antenas.valores_de_fabrica(antenas.MODELOS["yagi23"]))["bandas"][0]["ganancia"]
-        assert abs(g - 6.3) < 0.2 and all((motor.RAIZ / "web" / n).is_file() for n in ("index.html", "lab.js", "placa.js", "taller.js", "cuaderno.js", "motor_banco.js", "banco.js", "medidor.js", "caja.js"))
+        assert abs(g - 6.3) < 0.2 and all((motor.RAIZ / "web" / n).is_file() for n in ("index.html", "lab.js", "placa.js", "taller.js", "cuaderno.js"))
         filtro = circuitos.LISTOS["filtro2m"]
         assert circuitos.simular(filtro, {})["alterna"]["marca"]["db"] > -0.5 and placa.zip_de(filtro)
         texto = "OK"

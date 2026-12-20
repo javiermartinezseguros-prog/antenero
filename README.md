@@ -3,9 +3,6 @@
 Simulador y calculadora de antenas para radioaficionados, con laboratorio de circuitos y placas y cuaderno de estación. Windows y Linux. Gratis.
 Desarrolla: Pablo Martínez (LU2EPF). Creado con la ayuda de Claude (Anthropic).
 
-## Versión beta
-El Laboratorio, el banco de pruebas y la caja de ensamblado están en prueba: las simulaciones son aproximadas. Comprobá todo midiendo antes de fabricar o transmitir.
-
 ## Usar desde el código
     ./compilar_motor.sh      # compila el motor NEC2 (una vez)
     python3 app.py           # abre la app en una ventana de Chrome o Edge
