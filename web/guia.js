@@ -134,6 +134,7 @@ async function pantallaArmar() {
   try { A.guia = await api("guia", a); A.error = ""; } catch (e) { A.guia = null; A.error = e.message; }
   if (E.solapa !== "armar" || armados()[A.sel] !== a) return;
   A.paso = Math.max(0, Math.min(A.paso, nPasos() - 1));
+  E.medir = false;
   pintarArmar();
 }
 
@@ -143,6 +144,7 @@ function pintarArmar() {
   $("#cuerpo").innerHTML = `<div class="card pasos" style="width:19rem"><select data-armado aria-label="Antena en preparación" style="width:100%">${armados().map((x, i) => `<option value="${i}" ${i === A.sel ? "selected" : ""}>${esc(x.nombre)} (${x.hechos.length} hechos)</option>`).join("")}</select>
     <div style="margin-top:8px">${A.guia ? A.guia.pasos.map((p, i) => `<button data-paso="${i}" aria-current="${i === A.paso ? "step" : "false"}"><span>${a.hechos.includes(i) ? "✔" : i + 1 + "."}</span>${esc(p.titulo)}</button>`).join("") : ""}</div>
     <p style="margin:8px 0 4px">Mis notas</p><textarea data-notas maxlength="2000" aria-label="Notas del armado">${esc(a.notas)}</textarea>
+    <button class="b ver" data-acc="n-medir" style="margin-top:8px;width:100%">${ic("curva")}Medir y ajustar</button>
     <button class="b quitar" data-acc="armado-quitar" style="margin-top:8px;width:100%">${ic("quitar")}Quitar de Armar</button></div><div class="card" style="flex:1" id="guia-zona"></div>`;
   if (!A.guia) { $("#guia-zona").innerHTML = `<p class="error" role="alert">✖ ${esc(A.error)}</p>`; return; }
   const p = A.guia.pasos[A.paso];
@@ -183,7 +185,7 @@ function hojaSimulacion(nombre, m, res, valores) {
     <section><h2>Medidas</h2>${tabla(["Medida", "Valor"], [...m.params.map((p) => [`${esc(p.fila)}${p.columna === "Medida" ? "" : " · " + p.columna.toLowerCase()}`, `${miles(valores[p.id])} ${p.unidad}`]), ["Diámetro del conductor", `${miles(valores.diametro ?? m.diametro)} mm`]])}${res.mia.altura ? `<p>Calculado a ${miles(res.mia.altura)} m de altura.</p>` : "<p>Calculado en espacio libre.</p>"}</section>`;
 }
 const encabezado = (nombre, m) => `<h1>${esc(nombre)}</h1><p>Antenero ${meta("version")} · ${new Date().toLocaleDateString("es-AR")} · diseño: ${esc(m.autor)}</p>${m.nota ? `<p>${esc(m.nota)}</p>` : ""}`;
-const pie = `<p style="margin-top:6mm">Valores calculados con NEC2: comprobalos midiendo. Desarrolla: Pablo Martínez · LU2EPF. Creado con la ayuda de Claude (Anthropic).</p>`;
+const firma = () => `<p style="margin-top:6mm">${E.solapa === "cuaderno" ? "" : E.solapa === "lab" ? "Simulación con componentes ideales: comprobalo midiendo." : "Valores calculados con NEC2: comprobalos midiendo."} Desarrolla: Pablo Martínez · LU2EPF. Creado con la ayuda de Claude (Anthropic).</p>`;
 
 async function imprimir() {
   let html;
@@ -207,8 +209,10 @@ async function imprimir() {
     } else if (E.solapa === "dibujo" && D.res) {
       const m = { autor: "dibujo propio" };
       html = encabezado("Dibujo libre", m) + hojaDibujo();
+    } else if (hojaExtra()) {
+      html = hojaExtra();
     } else return avisar(E.solapa === "dibujo" ? "Primero apretá Simular." : E.solapa === "ubicacion" ? "Primero calculá la cobertura." : "Se imprime desde Simular, Armar o En mi ubicación.");
-    $("#hoja").innerHTML = html + pie;
+    $("#hoja").innerHTML = html + firma();
     await Promise.all([...$("#hoja").querySelectorAll("img")].map((i) => i.decode().catch(() => {})));
     avisar("");
     window.print();

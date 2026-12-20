@@ -54,4 +54,5 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" armado/* --title "Antenero ${GITHUB_REF_NAME#v}" --notes "Windows: bajá el .exe y abrilo. Linux (Mint, Ubuntu, Debian): bajá el .deb y abrilo con doble clic. Necesita Chrome, Edge, Chromium o Brave para verse en ventana propia."
+          case "$GITHUB_REF_NAME" in *-beta*) beta=--prerelease ;; *) beta= ;; esac
+          gh release create "$GITHUB_REF_NAME" armado/* $beta --title "Antenero ${GITHUB_REF_NAME#v}" --notes "Windows: bajá el .exe y abrilo. Linux (Mint, Ubuntu, Debian): bajá el .deb y abrilo con doble clic. Necesita Chrome, Edge, Chromium o Brave para verse en ventana propia."

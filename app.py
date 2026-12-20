@@ -7,8 +7,10 @@ import threading
 import webbrowser
 
 import antenas
+import circuitos
 import motor
 import navegador
+import placa
 from api import Api, carpeta_datos
 from servidor import Servidor
 
@@ -17,7 +19,9 @@ def autoprueba():
     """Comprueba que el programa armado tiene la pantalla y el motor, y que calcula."""
     try:
         g = motor.simular(antenas.MODELOS["yagi23"], antenas.valores_de_fabrica(antenas.MODELOS["yagi23"]))["bandas"][0]["ganancia"]
-        assert abs(g - 6.3) < 0.2 and (motor.RAIZ / "web" / "index.html").is_file()
+        assert abs(g - 6.3) < 0.2 and all((motor.RAIZ / "web" / n).is_file() for n in ("index.html", "lab.js", "placa.js", "taller.js", "cuaderno.js", "motor_banco.js", "banco.js", "medidor.js", "caja.js"))
+        filtro = circuitos.LISTOS["filtro2m"]
+        assert circuitos.simular(filtro, {})["alterna"]["marca"]["db"] > -0.5 and placa.zip_de(filtro)
         texto = "OK"
     except Exception as e:
         texto = f"FALLA: {type(e).__name__}: {e}"

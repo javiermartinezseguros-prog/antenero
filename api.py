@@ -11,6 +11,7 @@ import antenas
 import calculo
 import dibujo
 import guia
+import labapi
 import motor
 import terreno
 
@@ -241,3 +242,12 @@ def _numero_altura(x):
 
 def _elevacion(angulo):
     return angulo if angulo <= 90 else 180 - angulo if angulo <= 270 else angulo - 360
+
+
+# Los pedidos del Laboratorio y el Cuaderno viven en labapi.py; se declaran en Api porque el servidor solo atiende los de la clase.
+def _del_laboratorio(nombre):
+    return lambda self, datos: getattr(labapi.Lab(_leer, _guardar), nombre)(datos)
+
+
+for _n in [n for n in vars(labapi.Lab) if n.startswith(("lab_", "cuaderno"))]:
+    setattr(Api, _n, _del_laboratorio(_n))

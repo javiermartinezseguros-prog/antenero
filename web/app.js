@@ -4,6 +4,8 @@ const meta = (n) => $(`meta[name=${n}]`).content;
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const ICONOS = { archivo: "M6 3h8l4 4v14H6zM14 3v4h4", editar: "M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3", ver: "M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6zM12 9a3 3 0 100 6 3 3 0 000-6",
   ajustes: "M12 8a4 4 0 100 8 4 4 0 000-8M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2", ayuda: "M12 21a9 9 0 100-18 9 9 0 000 18M9.5 9.5a2.5 2.5 0 115 0c0 2-2.5 2-2.5 4M12 17h.01",
+  lab: "M9 3h6M10 3v6L4 19a1.5 1.5 0 001.3 2h13.4a1.5 1.5 0 001.3-2L14 9V3M7 15h10",
+  cuaderno: "M5 3h13a1 1 0 011 1v16a1 1 0 01-1 1H5zM9 3v18M12 8h4M12 12h4",
   dibujo: "M5 19L19 5M5 17a2 2 0 100 4 2 2 0 000-4M19 3a2 2 0 100 4 2 2 0 000-4",
   bobina: "M2 15h3a3 4 0 016 0 3 4 0 016 0h5", mas: "M12 5v14M5 12h14", rayo: "M13 2L4 14h7l-1 8 9-12h-7z",
   armar: "M14 6a4 4 0 00-5 5L3 17l4 4 6-6a4 4 0 005-5l-3 3-4-4z",
@@ -154,18 +156,24 @@ function redibujar() {
 }
 
 // ---------- marco ----------
-const SOLAPAS = [["antenas", "Antenas", "lista"], ["simular", "Simular y modificar", "cubo"], ["ubicacion", "En mi ubicación", "centrar"], ["calc", "Calculadora", "calc"], ["dibujo", "Dibujo libre", "dibujo"], ["armar", "Armar", "armar"], ["mias", "Mis antenas", "guardar"]];
+const SOLAPAS = [["antenas", "Antenas", "lista"], ["simular", "Simular", "cubo"], ["ubicacion", "En mi ubicación", "centrar"], ["calc", "Calculadora", "calc"], ["dibujo", "Dibujo libre", "dibujo"], ["armar", "Armar", "armar"], ["mias", "Mis antenas", "guardar"], ["cuaderno", "Cuaderno", "cuaderno"], ["lab", "Laboratorio", "lab"]];
 function pintar() {
+  if (E.solapa !== "lab") $("#medidor")?.remove();
   $("#solapas").innerHTML = SOLAPAS.map(([k, t, i]) => `<button role="tab" data-solapa="${k}" aria-selected="${E.solapa === k}">${ic(i)}${t}</button>`).join("");
   $("#botones").innerHTML = E.solapa === "simular" ? `<button class="b pri" data-acc="guardar">${ic("guardar")}Guardar como mi antena</button><button class="b editar" data-acc="original">${ic("volver")}Volver al original</button><button class="b ok" data-acc="armar-esta">${ic("armar")}Armar esta antena</button><button class="b" data-acc="imprimir">${ic("imprimir")}Imprimir</button>` : "";
+  if (E.solapa === "antenas" && !E.ficha) $("#botones").innerHTML = bt("f-abrir", "info", "Fichas de antenas", "ver");
   if (E.solapa === "ubicacion") $("#botones").innerHTML = botonesUbicacion();
   if (E.solapa === "calc") $("#botones").innerHTML = botonesCalc();
   if (E.solapa === "armar") $("#botones").innerHTML = botonesArmar();
   if (E.solapa === "dibujo") $("#botones").innerHTML = botonesDibujo();
+  if (E.solapa === "cuaderno") $("#botones").innerHTML = botonesCuaderno();
+  if (E.solapa === "lab") $("#botones").innerHTML = botonesLab();
   $("#pie").textContent = E.solapa === "ubicacion" ? "Cobertura estimada: comprobala haciendo pruebas en el aire." : E.solapa === "simular" ? "Calculado con NEC2 (nec2c). Medí siempre antes de dar la antena por terminada." : "Medidas según cada autor: comprobalas midiendo.";
-  ({ antenas: pantallaCatalogo, simular: pantallaSimular, mias: pantallaMias, ubicacion: pantallaUbicacion, calc: pantallaCalc, armar: pantallaArmar, dibujo: pantallaDibujo })[E.solapa]();
+  if (E.solapa === "lab" || E.solapa === "cuaderno") $("#pie").textContent = E.solapa === "lab" ? "Simulación con componentes ideales: comprobalo midiendo." : "Tus contactos quedan solo en esta computadora.";
+  if (E.solapa === "antenas" && E.ficha) { $("#pie").textContent = "Valores calculados con NEC2: comprobalos midiendo."; return pantallaFicha(); }
+  ({ antenas: pantallaCatalogo, simular: pantallaSimular, mias: pantallaMias, ubicacion: pantallaUbicacion, calc: pantallaCalc, armar: pantallaArmar, dibujo: pantallaDibujo, cuaderno: pantallaCuaderno, lab: pantallaLab })[E.solapa]();
 }
-function irA(s) { E.solapa = s; if (s === "simular" && !E.valores) elegirModelo(E.modelo); else pintar(); }
+function irA(s) { E.ficha = false; E.solapa = s; if (s === "simular" && !E.valores) elegirModelo(E.modelo); else pintar(); }
 
 // ---------- ventanas ----------
 function dialogo(html) { const d = $("#dlg"); d.innerHTML = html; if (!d.open) d.showModal(); }
@@ -192,6 +200,11 @@ const ayuda = () => dialogo(`<h2>Cómo se usa</h2><ol>
   <li><b>Cortes</b> muestra la radiación desde arriba y de costado; <b>ROE</b>, la curva por frecuencia. La línea punteada es el diseño original.</li>
   <li><b>Calculadora</b>: elegí el tipo de antena, escribí desde y hasta qué frecuencia (MHz; si es una sola, la misma dos veces) y el diámetro del conductor, y apretá <b>Calcular medidas</b>. <b>Ver en 3D y modificar</b> la lleva a simular.</li>
   <li><b>Dibujo libre</b>: arrastrá para dibujar un alambre; arrastrá un punto para moverlo; clic para elegirlo. Girá con el botón central o Mayús+arrastrar. Clic derecho: alimentación, bobina, dividir, duplicar, quitar. <b>F</b> alimenta, <b>D</b> divide, <b>Supr</b> quita, <b>Ctrl+Z</b> deshace. <b>Editar → Pasar esta antena al dibujo</b> copia la del catálogo para experimentar.</li>
+  <li><b>Laboratorio</b>: a la izquierda elegís el tema. En <b>Mi circuito</b> arrastrás componentes del cajón, unís dos puntos azules con dos clics, <b>R</b> gira, <b>Supr</b> quita, <b>Ctrl+Z</b> deshace. En <b>Ver en 3D</b> arrastrás cada pieza de la bandeja a su lugar. La prueba usa componentes ideales: transistores e integrados no se simulan.</li>
+  <li><b>Ensamblar en la caja</b> (Mi equipo): agregá placas, mandos, conectores y batería, arrastralos, unilos con cables y seguí <b>Perforar paso a paso</b>. <b>Imprimir 1:1</b> saca las plantillas de cada cara.</li>
+  <li><b>Banco de pruebas 3D</b>: elegí <b>Oscilador 7 MHz</b> (o armá el tuyo) y apretá <b>Banco de pruebas</b>. Tocá un punto de la placa para medir ahí, cambiá un valor y mirá qué pasa.</li>
+  <li><b>Cuaderno</b>: tus contactos, con ADIF para llevarlos a otros programas.</li>
+  <li><b>Fichas</b> (en Antenas) y <b>Medir y ajustar</b> (en Armar, con el archivo .s1p del NanoVNA).</li>
   <li><b>Armar esta antena</b> (en Simular) la deja en <b>Armar</b> con su paso a paso dibujado con tus medidas. Marcá cada paso al terminarlo y anotá lo que quieras.</li>
   <li><b>Imprimir</b> (Ctrl+P) arma la hoja: desde Simular, el 3D y los datos; desde Armar, además las piezas y todos los pasos; desde En mi ubicación, la cobertura. En el cuadro de imprimir podés elegir <b>Guardar como PDF</b>.</li>
   <li><b>En mi ubicación</b> usa la antena elegida (con tus cambios). Marcá tu lugar con un clic en el mapa, con el localizador, las coordenadas o <b>Detectar</b> (el navegador pide permiso y puede errar por varios km). Poné altura, hacia dónde apunta y potencia, y apretá <b>Calcular cobertura</b>. Mirá el mapa, el <b>Relieve 3D</b> y el <b>Perfil</b>.</li>
@@ -237,9 +250,9 @@ const salir = async () => { await api("cerrar"); window.close(); };
 const enSim = () => E.solapa === "simular";
 const verVista = (v) => () => { E.vista = v; if (!enSim()) irA("simular"); else pintarResultado(); };
 const MENUS = [
-  ["Archivo", "archivo", "a", () => [["dibujo", "Nuevo dibujo", "", () => ACC["d-nuevo"]()], ["guardar", "Guardar como mi antena", "Ctrl+S", pedirNombre, !enSim()], ["imprimir", "Imprimir…", "Ctrl+P", () => ACC.imprimir(), !["simular", "armar", "ubicacion", "dibujo"].includes(E.solapa)], ["salir", "Salir", "", salir]]],
+  ["Archivo", "archivo", "a", () => [["dibujo", "Nuevo dibujo", "", () => ACC["d-nuevo"]()], ["guardar", "Guardar como mi antena", "Ctrl+S", pedirNombre, !enSim()], ["imprimir", "Imprimir…", "Ctrl+P", () => ACC.imprimir(), !["simular", "armar", "ubicacion", "dibujo", "lab", "cuaderno"].includes(E.solapa) && !E.ficha], ["salir", "Salir", "", salir]]],
   ["Editar", "editar", "e", () => [["volver", "Volver al original", "", ACC.original, !enSim()], ["dibujo", "Pasar esta antena al dibujo", "", () => ACC["d-traer"](), !E.valores], ["volver", "Deshacer en el dibujo", "Ctrl+Z", () => ACC["d-deshacer"](), E.solapa !== "dibujo" || !D.atras.length], ["quitar", "Olvidar mi ubicación", "", ACC.olvidar, !U.lat, true]]],
-  ["Ver", "ver", "v", () => [["lista", "Antenas", "", () => irA("antenas")], ["centrar", "En mi ubicación", "", () => irA("ubicacion")], ["calc", "Calculadora por frecuencia", "", () => irA("calc")], ["armar", "Armar mi antena", "", () => irA("armar")], ["dibujo", "Dibujo libre", "", () => irA("dibujo")], ["cubo", "Radiación en 3D", "", verVista("3d")], ["cortes", "Cortes de radiación", "", verVista("cortes")], ["curva", "Curva de ROE", "", verVista("roe")]]],
+  ["Ver", "ver", "v", () => [["lista", "Antenas", "", () => irA("antenas")], ["centrar", "En mi ubicación", "", () => irA("ubicacion")], ["calc", "Calculadora por frecuencia", "", () => irA("calc")], ["armar", "Armar mi antena", "", () => irA("armar")], ["dibujo", "Dibujo libre", "", () => irA("dibujo")], ["bobina", "Laboratorio", "", () => irA("lab")], ["editar", "Cuaderno de estación", "", () => irA("cuaderno")], ["info", "Fichas de antenas", "", () => ACC["f-abrir"]()], ["cubo", "Radiación en 3D", "", verVista("3d")], ["cortes", "Cortes de radiación", "", verVista("cortes")], ["curva", "Curva de ROE", "", verVista("roe")]]],
   ["Configuración", "ajustes", "c", () => [["ajustes", "Ajustes…", "Ctrl+,", ajustes]]],
   ["Ayuda", "ayuda", "y", () => [["ayuda", "Cómo se usa", "F1", ayuda], ["info", "Acerca de Antenero", "", acerca]]],
 ];
@@ -265,6 +278,8 @@ function contextual(e) {
   else if (fila) { E.fila = Number(fila.dataset.i); filasCatalogo(); const a = filtradas()[E.fila]; items = [["simular", "Simular y modificar", "Enter", ACC.simular], ["copiar", "Copiar el nombre", "", () => navigator.clipboard.writeText(a.nombre)]]; }
   else if (t.id === "c3") items = [["centrar", "Vista inicial", "", () => { Object.assign(vista, { giro: -35, alto: 22, zoom: 1 }); redibujar(); }], ["ver", "Vista desde arriba", "", () => { Object.assign(vista, { giro: 0, alto: 89 }); redibujar(); }], ["ver", "Vista de costado", "", () => { Object.assign(vista, { giro: 0, alto: 0 }); redibujar(); }]].map((x, i) => i === 1 ? ["cortes", ...x.slice(1)] : x);
   else if (t.id === "lapiz") items = menuDibujo(e);
+  else if (E.solapa === "lab" && menuLab(e)) items = menuLab(e);
+  else if (E.solapa === "cuaderno" && t.closest("#cuerpo")) items = menuCuaderno(e);
   else if (t.id === "mapa" || t.id === "rel3") items = menuUbicacion(e);
   else items = [...MENUS[1][3](), ["guardar", "Guardar como mi antena", "Ctrl+S", pedirNombre, !enSim()], ["ajustes", "Ajustes…", "Ctrl+,", ajustes], ["ayuda", "Cómo se usa", "F1", ayuda]];
   const r = t.getBoundingClientRect(), teclado = !e.clientX && !e.clientY;
@@ -311,7 +326,7 @@ function eventos() {
       return;
     }
     if (e.key === "F1") { e.preventDefault(); return ayuda(); }
-    if (teclaDibujo(e)) return;
+    if (teclaDibujo(e) || teclaLab(e)) return;
     if (e.key === "F10" && !e.shiftKey) { e.preventDefault(); return abrirMenu(0); }
     if (e.altKey) { const i = MENUS.findIndex((m) => m[2] === e.key.toLowerCase()); if (i >= 0) { e.preventDefault(); abrirMenu(i); } return; }
     if (e.ctrlKey) {
@@ -329,6 +344,13 @@ function eventos() {
   eventosCalc();
   eventosArmar();
   eventosDibujo();
+  eventosLab();
+  eventosPlaca();
+  eventosTaller();
+  eventosCuaderno();
+  eventosBanco();
+  eventosMedidor();
+  eventosCaja();
   addEventListener("resize", () => { redibujar(); pintarUbicacion(); });
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { aplicarAjustes(); redibujar(); });
 }

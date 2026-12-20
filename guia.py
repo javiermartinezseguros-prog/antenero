@@ -256,4 +256,4 @@ def guia(m, v):
     pasos.append(_paso("Ajustá", [f"Si la ROE mínima cae más abajo de tu frecuencia, acortá {que}. Si cae más arriba, alargalo.",
                                   "Cortá de a pocos milímetros (centímetros en HF) y volvé a medir.",
                                   "Con ROE de 1,5 o menos está muy bien. Cuando termines, sellá todo."], tipo="ajuste"))
-    return {"pasos": pasos, "piezas": [[n, c, largo] for n, c, largo, _ in corte]}
+    return {"centro": centro, "pasos": pasos, "piezas": [[n, c, largo] for n, c, largo, _ in corte]}
